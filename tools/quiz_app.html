@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>税务师刷题工具</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333}
+.header{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:20px 24px;text-align:center}
+.header h1{font-size:22px;margin-bottom:4px}
+.header p{font-size:13px;opacity:.85}
+.container{max-width:800px;margin:0 auto;padding:16px}
+.controls{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls label{font-size:14px;font-weight:600;color:#555}
+.controls select,.controls button{padding:8px 14px;border-radius:8px;font-size:14px;border:1px solid #ddd;background:#fff}
+.controls select{flex:1;min-width:150px}
+.controls button{background:#1a73e8;color:#fff;border:none;cursor:pointer;font-weight:600}
+.controls button:hover{background:#1557b0}
+.controls .stats{font-size:13px;color:#666;margin-left:auto}
+.card{background:#fff;border-radius:12px;padding:24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);display:none}
+.card.active{display:block}
+.q-type{font-size:12px;color:#1a73e8;font-weight:600;margin-bottom:8px}
+.q-title{font-size:16px;line-height:1.6;margin-bottom:16px}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:2px solid #e0e0e0;border-radius:10px;cursor:pointer;transition:.2s}
+.option:hover{border-color:#90caf9;background:#f5f9ff}
+.option.selected{border-color:#1a73e8;background:#e3f2fd}
+.option.correct{border-color:#4caf50!important;background:#e8f5e9!important}
+.option.wrong{border-color:#f44336!important;background:#ffebee!important}
+.option .letter{width:28px;height:28px;border-radius:50%;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.option.correct .letter{background:#4caf50;color:#fff}
+.option.wrong .letter{background:#f44336;color:#fff}
+.option .text{font-size:15px;line-height:1.5;padding-top:3px}
+.explanation{display:none;margin-top:16px;padding:16px;background:#f5f9ff;border-radius:10px;border-left:4px solid #1a73e8;font-size:14px;line-height:1.7}
+.explanation.show{display:block}
+.explanation strong{color:#1a73e8}
+.action-bar{display:flex;gap:12px;margin-top:20px}
+.action-bar button{padding:10px 24px;border-radius:10px;font-size:15px;font-weight:600;border:none;cursor:pointer;flex:1}
+.btn-check{background:#1a73e8;color:#fff;transition:.2s}
+.btn-check:hover{background:#1557b0}
+.btn-next{background:#e8eaf6;color:#333}
+.btn-next:hover{background:#c5cae9}
+.btn-check:disabled,.btn-next:disabled{opacity:.5;cursor:not-allowed}
+.result-card{text-align:center;padding:40px}
+.result-card .big-icon{font-size:72px;margin-bottom:16px}
+.result-card .score{font-size:52px;font-weight:800;color:#1a73e8}
+.result-card .score.pass{color:#4caf50}
+.result-card .score.fail{color:#f44336}
+.result-card .detail{font-size:16px;color:#666;margin-top:8px}
+.result-card .bar{width:100%;height:14px;background:#e0e0e0;border-radius:7px;margin:20px 0;overflow:hidden}
+.result-card .bar-fill{height:100%;border-radius:7px;transition:width 1.2s}.bar-good{background:linear-gradient(90deg,#4caf50,#2e7d32)}.bar-ok{background:linear-gradient(90deg,#ffc107,#ff6f00)}.bar-bad{background:linear-gradient(90deg,#f44336,#c62828)}
+.tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:10px;margin-left:8px;font-weight:400}
+.tag-gaopin{background:#fff3e0;color:#e65100}.tag-yichang{background:#fce4ec;color:#c62828}.tag-nian{background:#e8f5e9;color:#2e7d32}
+.tag-default{background:#e3f2fd;color:#0d47a1}
+.loading{text-align:center;padding:60px 20px;color:#999;font-size:16px}
+.loading .spinner{display:inline-block;width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:#1a73e8;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{text-align:center;padding:40px;color:#c62828;background:#ffebee;border-radius:12px;margin:16px 0}
+.btn-res{background:#e8eaf6!important;color:#333!important;margin-top:20px;padding:10px 32px;border-radius:10px;border:none;font-size:16px;font-weight:600;cursor:pointer}
+.btn-primary{background:#1a73e8!important;color:#fff!important}
+footer{text-align:center;padding:20px;color:#999;font-size:12px}
+</style>
+</head>
+<body>
+<div class="header"><h1>📚 税务师（CTA）刷题工具</h1><p>5科随行练习 · 智能组卷 · 实时解析</p></div>
+<div class="container">
+<div class="controls">
+<label>科目</label>
+<select id="subject">
+  <option value="all">🔀 全部科目</option>
+  <option value="tax_law_1">税法（一）</option>
+  <option value="tax_law_2">税法（二）</option>
+  <option value="tax_practice">涉税服务实务</option>
+  <option value="related_law">涉税服务相关法律</option>
+  <option value="finance_accounting">财务与会计</option>
+</select>
+<label>题数</label>
+<select id="count">
+  <option value="10">10题</option>
+  <option value="20" selected>20题</option>
+  <option value="30">30题</option>
+  <option value="50">50题</option>
+  <option value="0">全部</option>
+</select>
+<button onclick="startQuiz()">🚀 开始</button>
+<span class="stats" id="stats"><span id="totalCount">0</span> 题可练</span>
+</div>
+
+<div id="quizArea">
+  <div class="loading" id="loadingIndicator">
+    <div class="spinner"></div>
+    <div>加载题库中...</div>
+  </div>
+  <div class="card" id="questionCard">
+    <div class="q-type" id="qType"></div>
+    <div class="q-title" id="qTitle"></div>
+    <div class="options" id="options"></div>
+    <div class="action-bar">
+      <button class="btn-check" id="btnCheck" onclick="checkAnswer()">📖 查看答案</button>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">下一题 →</button>
+    </div>
+    <div class="explanation" id="explanation"></div>
+  </div>
+  <div class="card result-card" id="resultCard">
+    <div class="big-icon" id="resultIcon">🎉</div>
+    <div class="score" id="finalScore">0%</div>
+    <div class="detail" id="finalDetail">正确 0/0 题</div>
+    <div class="bar"><div class="bar-fill" id="scoreBar" style="width:0%"></div></div>
+    <button class="btn-res btn-primary" onclick="startQuiz()">再来一次</button>
+  </div>
+</div>
+<footer>税务师（CTA）知识库 · 数据来源: questions.json · 持续更新</footer>
+</div>
+
+<script>
+let questionBank = {};
+let currentQ = null, currentIdx = 0, questions = [], correct = 0, answered = 0, userAnswers = [];
+
+// 科目映射
+const SUBJ_NAMES = {
+  'tax_law_1':'税法（一）','tax_law_2':'税法（二）','tax_practice':'涉税服务实务',
+  'related_law':'涉税服务相关法律','finance_accounting':'财务与会计'
+};
+
+// 加载外部题库
+async function loadQuestions() {
+  try {
+    let resp = await fetch('questions.json');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    let data = await resp.json();
+    let total = 0;
+    for (let k in data) {
+      questionBank[k] = data[k];
+      total += data[k].length;
+    }
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('loadingIndicator').style.display = 'none';
+  } catch(e) {
+    document.getElementById('loadingIndicator').innerHTML =
+      '<div class="error">⚠️ 题库加载失败: ' + e.message +
+      '<br>请确认 <strong>questions.json</strong> 与本文件在同一目录下。</div>';
+  }
+}
+loadQuestions();
+
+function startQuiz() {
+  const subj = document.getElementById('subject').value;
+  const cnt = parseInt(document.getElementById('count').value);
+  let pool = [];
+  if (subj === 'all') {
+    for (let k in questionBank) pool = pool.concat(questionBank[k]);
+  } else {
+    pool = questionBank[subj] || [];
+  }
+  if (pool.length === 0) { alert('该科目暂无题目，请重新加载题库。'); return; }
+
+  // 随机取题
+  let idxs = [...Array(pool.length).keys()];
+  for (let i = idxs.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+  }
+  let n = (cnt === 0) ? pool.length : Math.min(cnt, pool.length);
+  questions = idxs.slice(0, n).map(i => pool[i]);
+  correct = 0; answered = 0; userAnswers = []; currentIdx = 0;
+
+  document.getElementById('questionCard').classList.add('active');
+  document.getElementById('resultCard').classList.remove('active');
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentIdx >= questions.length) { showResult(); return; }
+  currentQ = questions[currentIdx];
+  const subjName = SUBJ_NAMES[currentQ.subject] || currentQ.subject;
+  const tagHtml = currentQ.tag ? '<span class="tag tag-default">'+currentQ.tag+'</span>' : '';
+  document.getElementById('qType').innerHTML = subjName + ' · ' + currentQ.type + tagHtml;
+  document.getElementById('qTitle').textContent = (currentIdx + 1) + '/' + questions.length + '. ' + currentQ.title;
+
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  const letters = 'ABCDEFGH';
+  currentQ.options.forEach(function(o, i) {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.dataset.idx = i;
+    const optText = o.replace(/^[A-Z][.、. ]/, '').trim();
+    div.innerHTML = '<div class="letter">' + letters[i] + '</div><div class="text">' + optText + '</div>';
+    div.onclick = function() { selectOption(i); };
+    optsDiv.appendChild(div);
+  });
+
+  document.getElementById('explanation').innerHTML = '';
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('btnCheck').disabled = false;
+  document.getElementById('btnNext').disabled = true;
+
+  if (userAnswers[currentIdx] !== undefined) {
+    userAnswers[currentIdx].forEach(function(i) { selectOption(i, true); });
+    if (answered > currentIdx) { checkAnswer(true); }
+  }
+}
+
+function selectOption(idx, silent) {
+  if (answered > currentIdx) return;
+  const opts = document.getElementById('options').children;
+  if (!currentQ.type.includes('多选')) {
+    for (let i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+    opts[idx].classList.add('selected');
+    userAnswers[currentIdx] = [idx];
+  } else {
+    opts[idx].classList.toggle('selected');
+    let sel = [];
+    for (let i = 0; i < opts.length; i++) { if (opts[i].classList.contains('selected')) sel.push(i); }
+    userAnswers[currentIdx] = sel;
+  }
+}
+
+function checkAnswer(silent) {
+  if (answered > currentIdx) return;
+  const opts = document.getElementById('options').children;
+  const sel = userAnswers[currentIdx] || [];
+  if (sel.length === 0 && !silent) { alert('请先选择一个选项！'); return; }
+
+  const ans = currentQ.answer;
+  let multiAns = ans.split('').map(function(c) { return 'ABCDEFGH'.indexOf(c); });
+  const letters = 'ABCDEFGH';
+
+  let isCorrect = false;
+  if (currentQ.type.includes('多选')) {
+    isCorrect = sel.length === multiAns.length && sel.every(function(v) { return multiAns.includes(v); });
+  } else {
+    isCorrect = sel.length === 1 && multiAns.includes(sel[0]);
+  }
+
+  for (let i = 0; i < opts.length; i++) {
+    if (multiAns.includes(i)) opts[i].classList.add('correct');
+    else if (opts[i].classList.contains('selected')) opts[i].classList.add('wrong');
+  }
+
+  if (isCorrect) correct++;
+  answered++;
+
+  const expDiv = document.getElementById('explanation');
+  let ansDisplay = currentQ.type.includes('多选') ?
+    '正确答案: ' + multiAns.map(i => letters[i]).join('') :
+    '正确答案: ' + letters[multiAns[0]];
+  expDiv.innerHTML = '<strong>' + (isCorrect ? '✅ 正确！' : '❌ 错误，' + ansDisplay) + '</strong><br><br>' +
+    currentQ.explanation;
+  expDiv.classList.add('show');
+  document.getElementById('btnCheck').disabled = true;
+  document.getElementById('btnNext').disabled = false;
+}
+
+function nextQuestion() { currentIdx++; showQuestion(); }
+
+function showResult() {
+  document.getElementById('questionCard').classList.remove('active');
+  document.getElementById('resultCard').classList.add('active');
+  const pct = Math.round(correct / questions.length * 100);
+  const scoreEl = document.getElementById('finalScore');
+  scoreEl.textContent = pct + '%';
+  scoreEl.className = 'score ' + (pct >= 80 ? 'pass' : pct >= 60 ? '' : 'fail');
+  document.getElementById('finalDetail').textContent = '正确 ' + correct + '/' + questions.length + ' 题';
+  const bar = document.getElementById('scoreBar');
+  bar.style.width = pct + '%';
+  bar.className = 'bar-fill ' + (pct >= 80 ? 'bar-good' : pct >= 60 ? 'bar-ok' : 'bar-bad');
+  document.getElementById('resultIcon').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '💪' : '📚';
+}
+</script>
+</body>
+</html>

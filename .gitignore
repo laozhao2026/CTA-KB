@@ -1,0 +1,7 @@
+# CTA 知识库 .gitignore
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+.venv/
+node_modules/
